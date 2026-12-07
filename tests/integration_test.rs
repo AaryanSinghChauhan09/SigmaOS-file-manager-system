@@ -1,8 +1,7 @@
-use anyhow::Result;
-
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use anyhow::Result;
+    use sigmaos_desktop_component::Config;
 
     #[test]
     fn test_basic_functionality() -> Result<()> {
