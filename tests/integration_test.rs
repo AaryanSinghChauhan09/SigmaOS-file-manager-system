@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod tests {
     use anyhow::Result;
-    use sigmaos_desktop_component::Config;
+    use sigmaos_file_manager_system::Config;
 
     #[test]
     fn test_basic_functionality() -> Result<()> {
