@@ -1,10 +1,11 @@
 //! Theme management with color schemes and styling
 //! Follows: Composition Over Inheritance, Open-Closed Principle
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Color representation
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Color {
     pub r: u8,
     pub g: u8,
@@ -27,7 +28,7 @@ impl Color {
 }
 
 /// Theme color palette
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ColorPalette {
     pub primary: Color,
     pub secondary: Color,
@@ -49,6 +50,7 @@ impl Default for ColorPalette {
 }
 
 /// Desktop theme
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Theme {
     pub name: String,
     pub palette: ColorPalette,
@@ -84,6 +86,7 @@ impl Theme {
 }
 
 /// Theme manager
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct ThemeManager {
     themes: HashMap<String, Theme>,
     current_theme: Option<String>,
@@ -115,11 +118,32 @@ impl ThemeManager {
             .as_ref()
             .and_then(|name| self.themes.get(name))
     }
-}
 
-impl Default for ThemeManager {
-    fn default() -> Self {
-        Self::new()
+    /// Name of the current theme.
+    pub fn current_theme_name(&self) -> Option<&str> {
+        self.current_theme.as_deref()
+    }
+
+    /// All registered themes.
+    pub fn themes(&self) -> impl Iterator<Item = &Theme> {
+        self.themes.values()
+    }
+
+    /// Theme count.
+    pub fn theme_count(&self) -> usize {
+        self.themes.len()
+    }
+
+    /// Persist theme manager state as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> std::io::Result<()> {
+        let data = serde_json::to_string_pretty(self).map_err(std::io::Error::other)?;
+        std::fs::write(path, data)
+    }
+
+    /// Load persisted theme manager state.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> std::io::Result<Self> {
+        let data = std::fs::read_to_string(path)?;
+        serde_json::from_str(&data).map_err(std::io::Error::other)
     }
 }
 

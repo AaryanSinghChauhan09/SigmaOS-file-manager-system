@@ -1,10 +1,11 @@
 //! Window management with advanced features
 //! Follows: Component Isolation, Single Responsibility, Interface Segregation
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Window position and size
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Rect {
     pub x: i32,
     pub y: i32,
@@ -31,7 +32,7 @@ impl Rect {
 }
 
 /// Window state
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum WindowState {
     Normal,
     Minimized,
@@ -41,7 +42,7 @@ pub enum WindowState {
 }
 
 /// Window type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum WindowType {
     Normal,
     Dialog,
@@ -53,6 +54,7 @@ pub enum WindowType {
 }
 
 /// Desktop window
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Window {
     pub id: u64,
     pub title: String,
@@ -88,6 +90,7 @@ impl Window {
 }
 
 /// Window manager
+#[derive(Debug, Serialize, Deserialize)]
 pub struct WindowManager {
     windows: HashMap<u64, Window>,
     focused_window: Option<u64>,
@@ -147,6 +150,33 @@ impl WindowManager {
 
         self.windows.remove(&id);
         Ok(())
+    }
+
+    /// All windows.
+    pub fn windows(&self) -> impl Iterator<Item = &Window> {
+        self.windows.values()
+    }
+
+    /// Currently focused window id.
+    pub fn focused_window(&self) -> Option<u64> {
+        self.focused_window
+    }
+
+    /// Window count.
+    pub fn window_count(&self) -> usize {
+        self.windows.len()
+    }
+
+    /// Persist window manager state as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> std::io::Result<()> {
+        let data = serde_json::to_string_pretty(self).map_err(std::io::Error::other)?;
+        std::fs::write(path, data)
+    }
+
+    /// Load persisted window manager state.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> std::io::Result<Self> {
+        let data = std::fs::read_to_string(path)?;
+        serde_json::from_str(&data).map_err(std::io::Error::other)
     }
 }
 
