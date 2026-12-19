@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#![forbid(unsafe_code)]
 //! SigmaOS-file-manager-system — file manager CLI.
 //!
 //!   ls <dir>                     list directory (real fs)
