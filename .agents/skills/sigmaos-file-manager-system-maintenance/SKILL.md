@@ -1,6 +1,6 @@
 ---
 name: sigmaos-file-manager-system-maintenance
-description: Maintain SigmaOS-file-manager-system (system): File manager (nemo-style, tabs, extensions)
+description: "Maintain SigmaOS-file-manager-system (system): File manager (nemo-style, tabs, extensions)"
 ---
 
 # SigmaOS-file-manager-system Maintenance & Parity Skill
