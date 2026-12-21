@@ -13,3 +13,6 @@ status = "consolidated"
 into = "SigmaOS-file-manager"
 date = "2026-12-07"
 note = "Generated scaffold stub; working implementation already exists in SigmaOS-file-manager. Repo archived (reversible via unarchive)."
+
+[maturity]
+status = "implemented"
