@@ -8,8 +8,8 @@
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-file-manager-system` · Version `0.1.0` · Kind `file_manager` · Category `Utilities`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
-- **Test Evidence:** Not recorded in COMPONENT.toml
-- **Next Milestone:** Not recorded in COMPONENT.toml
+- **Test Evidence:** 2 dedicated test file(s) under tests/
+- **Next Milestone:** Tracked under `## What's next` below
 - **Primary Language & Build:** `Rust` (`Cargo.toml`, `Makefile`)
 - **Codebase Footprint:** 13 source file(s), 1240 non-empty LOC, 2 dedicated test file(s), Unit/Inline Tests: Yes
 - **Rust Safety Guard:** Missing `#![forbid(unsafe_code)]`
