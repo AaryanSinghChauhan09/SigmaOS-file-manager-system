@@ -1,6 +1,7 @@
 [component]
 name = "SigmaOS-file-manager-system"
 description = "File manager (nemo-style, tabs, extensions)"
+language = "rust"
 license = "GPL-3.0-or-later"
 version = "0.1.0"
 tier = 0
