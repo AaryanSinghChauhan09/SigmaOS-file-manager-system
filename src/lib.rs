@@ -9,7 +9,7 @@ pub mod window;
 
 pub use config::Config;
 pub use error::ComponentError;
-pub use file::FileManager;
+pub use file::{plan_batch_rename, BatchRenameEntry, FileError, FileManager};
 pub use service::Service;
 pub use theme::ThemeManager;
 pub use window::WindowManager;

@@ -23,8 +23,82 @@ pub enum FileError {
     NotFound(String),
     #[error("Permission denied: {0}")]
     PermissionDenied(String),
+    #[error("Validation error: {0}")]
+    Validation(String),
     #[error("IO error: {0}")]
     IoError(#[from] std::io::Error),
+}
+
+/// Planned single-file rename entry for batch renaming.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BatchRenameEntry {
+    pub source_name: String,
+    pub target_name: String,
+    pub applied: bool,
+}
+
+/// Plan or execute deterministic batch file renaming inside `dir`,
+/// rejecting path traversal and target filename collisions (`--dry-run` safe).
+pub fn plan_batch_rename(
+    dir: &Path,
+    filenames: &[String],
+    find: &str,
+    replace: &str,
+    dry_run: bool,
+) -> FileResult<Vec<BatchRenameEntry>> {
+    if find.is_empty() {
+        return Err(FileError::Validation("find pattern cannot be empty".into()));
+    }
+    let mut seen_targets = std::collections::BTreeSet::new();
+    let mut plan = Vec::with_capacity(filenames.len());
+
+    for raw in filenames {
+        if raw.contains('/') || raw.contains('\\') || raw.contains("..") || raw.is_empty() {
+            return Err(FileError::Validation(format!("unsafe filename '{raw}'")));
+        }
+        let src_path = dir.join(raw);
+        if !src_path.exists() {
+            return Err(FileError::NotFound(raw.clone()));
+        }
+        let target_name = raw.replace(find, replace);
+        if target_name.is_empty()
+            || target_name.contains('/')
+            || target_name.contains('\\')
+            || target_name.contains("..")
+        {
+            return Err(FileError::Validation(format!(
+                "unsafe target filename '{target_name}'"
+            )));
+        }
+        if !seen_targets.insert(target_name.clone()) {
+            return Err(FileError::Validation(format!(
+                "batch rename collision on target '{target_name}'"
+            )));
+        }
+        plan.push(BatchRenameEntry {
+            source_name: raw.clone(),
+            target_name,
+            applied: false,
+        });
+    }
+
+    if !dry_run {
+        for entry in &mut plan {
+            if entry.source_name != entry.target_name {
+                let dst = dir.join(&entry.target_name);
+                if dst.exists() {
+                    return Err(FileError::Validation(format!(
+                        "destination already exists: '{}'",
+                        entry.target_name
+                    )));
+                }
+                std::fs::rename(dir.join(&entry.source_name), dst)?;
+                entry.applied = true;
+            }
+        }
+    }
+
+    Ok(plan)
 }
 
 /// File manager
@@ -113,5 +187,31 @@ mod tests {
         let fm = FileManager::default();
         let path = fm.current_path();
         assert!(path.exists());
+    }
+
+    #[test]
+    fn batch_rename_dry_run_apply_and_collision_guard() {
+        // Arrange
+        let dir = std::env::temp_dir().join(format!("sigmaos_fm_batch_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("draft_01.txt"), b"a").unwrap();
+        std::fs::write(dir.join("draft_02.txt"), b"b").unwrap();
+        let files = vec!["draft_01.txt".to_string(), "draft_02.txt".to_string()];
+
+        // Act
+        let dry = plan_batch_rename(&dir, &files, "draft_", "final_", true).unwrap();
+        let dry_target_exists = dir.join("final_01.txt").exists();
+        let applied = plan_batch_rename(&dir, &files, "draft_", "final_", false).unwrap();
+        let final_exists = dir.join("final_01.txt").exists() && dir.join("final_02.txt").exists();
+        let trav_err = plan_batch_rename(&dir, &["../x".into()], "x", "y", true).unwrap_err();
+        let _ = std::fs::remove_dir_all(&dir);
+
+        // Assert
+        assert!(!dry[0].applied);
+        assert!(!dry_target_exists);
+        assert!(applied[0].applied);
+        assert!(final_exists);
+        assert!(matches!(trav_err, FileError::Validation(_)));
     }
 }
