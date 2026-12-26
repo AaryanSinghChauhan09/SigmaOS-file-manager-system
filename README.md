@@ -1,8 +1,8 @@
 # SigmaOS-file-manager-system
 
 - **Description:** File manager (nemo-style, tabs, extensions)
-- **Language:** Rust · **Maturity:** Consolidated
-- **Implementation:** Rust crate — 8 source file(s), ~977 non-empty LOC
+- **Language:** rust · **Maturity:** Consolidated
+- **Implementation:** Rust crate — 8 source file(s), ~1077 non-empty LOC
 - **Tests:** `tests/` present
 
 ## Status
