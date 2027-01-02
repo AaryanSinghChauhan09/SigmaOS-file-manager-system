@@ -1,6 +1,7 @@
 ## SigmaOS-file-manager-system
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-file-manager-system — Development Plan
 - [file-manager-system_Wiki](file-manager-system_Wiki.md) — SigmaOS-file-manager-system Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-file-manager-system — Regression Matrix
 - [SIGMAOS-FILE-MANAGER-SYSTEM_Wiki](SIGMAOS-FILE-MANAGER-SYSTEM_Wiki.md) — SigmaOS-SigmaOS-file-manager-system Component Wiki
